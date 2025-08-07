@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Limited Time Offer</title>
+  <style>
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .timer-container {
+      text-align: center;
+      border: 3px solid #e74c3c;
+      border-radius: 20px;
+      padding: 40px 30px;
+      max-width: 400px;
+      width: 90%;
+      background: #fff7f6;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      color: #e74c3c;
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+    }
+
+    .timer-display {
+      font-size: 4rem;
+      font-weight: bold;
+      color: #c0392b;
+      font-family: 'Courier New', monospace;
+      margin: 20px 0;
+    }
+
+    .limited-offer {
+      font-size: 1.1rem;
+      color: #555;
+      margin-bottom: 25px;
+    }
+
+    .message {
+      font-size: 1.4rem;
+      color: #c0392b;
+      margin-top: 20px;
+      display: none;
+      font-weight: bold;
+    }
+
+    .message.active {
+      display: block;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @media (max-width: 500px) {
+      .timer-display {
+        font-size: 3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="timer-container">
+    <h1>🔥 Limited Time Offer!</h1>
+    <div class="limited-offer">Do your purchase before time runs out</div>
+    <div class="timer-display" id="timer">05:00</div>
+    <div class="message" id="message">⏰ Offer expired!</div>
+  </div>
+
+ <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const timerDisplay = document.getElementById('timer');
+    const messageElement = document.getElementById('message');
+    const countdownKey = 'salesCountdownEndTime';
+    const countdownDuration = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+    // Check if end time is saved in localStorage
+    let endTime = localStorage.getItem(countdownKey);
+
+    if (!endTime) {
+      endTime = Date.now() + countdownDuration;
+      localStorage.setItem(countdownKey, endTime);
+    } else {
+      endTime = parseInt(endTime, 10);
+    }
+
+    function formatTime(msRemaining) {
+      const totalSeconds = Math.max(0, Math.floor(msRemaining / 1000));
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateDisplay() {
+      const now = Date.now();
+      const msRemaining = endTime - now;
+
+      if (msRemaining <= 0) {
+        timerDisplay.textContent = "00:00";
+        messageElement.classList.add('active');
+        clearInterval(countdown);
+
+        // Optional: play a sound
+        const sound = new Audio('https://www.soundjay.com/buttons/sounds/beep-07.mp3');
+        sound.play();
+
+        // Clear the saved time so it doesn't persist forever
+        localStorage.removeItem(countdownKey);
+        return;
+      }
+
+      timerDisplay.textContent = formatTime(msRemaining);
+    }
+
+    const countdown = setInterval(updateDisplay, 1000);
+    updateDisplay();
+  });
+</script>
